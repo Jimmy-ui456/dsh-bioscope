@@ -1,6 +1,8 @@
 import { releaseCheck } from './plugin-release.js';
 import { registerTools } from './tools.js';
 import { createUpdateStore } from './update-store.js';
+import { assistantHandler, prefix } from '../agent-reader/service.mjs';
+import { harnessModel } from './model.js';
 
 export const name = 'dsh-bioscope';
 export const inject = ['webServer'];
@@ -98,6 +100,22 @@ function updateHandler(resource) {
 export function apply(ctx) {
   const store = createUpdateStore();
   const resource = createResource(store);
+  // A missing or reloading model service must not prevent offline reading.
+  let selected;
+  ctx.inject(['llm', 'agentDefaultModel'], scope => {
+    scope.effect(() => {
+      selected = scope;
+      return () => { if (selected === scope) selected = undefined; };
+    }, 'bioscope: follow the current default model');
+  });
+  const handler = assistantHandler({ model() {
+    const provider = harnessModel(selected);
+    return { ...provider, hint: provider.ask ? '使用 Harness 默认模型。每次只提交本次材料。' :
+      '请在 Harness 设置中配置默认模型，再刷新。也可先复制任务。' };
+  } });
+  ctx.effect(() => ctx.webServer.register({
+    kind: 'prefix', path: prefix, auth: 'required', handler,
+  }), 'bioscope: reading companion');
   ctx.effect(() => ctx.webServer.register({
     kind: 'prefix', path: base + '/updates', auth: 'required', handler: updateHandler(resource),
   }), 'bioscope: reader updates');

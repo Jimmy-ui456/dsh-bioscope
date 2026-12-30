@@ -9,11 +9,13 @@ export const root = fileURLToPath(new URL('../', import.meta.url));
 export const upstream = 'https://github.com/Jimmy-ui456/bioscope-daily.git';
 export const project = 'Jimmy-ui456/dsh-bioscope';
 const runtime = ['index.js', 'client.js', 'tools.js', 'public-data.js', 'snapshot.js',
-  'update-store.js', 'plugin-release.js', 'cordis.patch.yml', 'install-dsh.mjs'];
+  'update-store.js', 'plugin-release.js', 'cordis.patch.yml', 'install-dsh.mjs', 'model.js'];
+export const sharedReaderFiles = ['context.mjs', 'service.mjs', 'pane.html', 'pane.css', 'pane.js']
+  .map(name => 'agent-reader/' + name);
 const launcher = '一键安装到DeepSeek Harness.cmd';
 const support = ['scripts/reader-integrity.mjs', 'config/reader-public-key.pem', 'LICENSE'];
 export const sourceFiles = [...runtime, launcher, 'package.json', 'build.mjs', 'verify.mjs', 'README.md']
-  .map(n => 'harness/' + n).concat(support);
+  .map(n => 'harness/' + n).concat(support, sharedReaderFiles);
 export const json = obj => JSON.stringify(obj, null, 2) + '\n';
 export const read = file => JSON.parse(readFileSync(file));
 export const plugin = read(join(root, 'harness/package.json'));
@@ -47,9 +49,21 @@ function volumeParts(files) {
   return parts;
 }
 
-// Only the checked-in public reader, its five daily files and pinned local catalog blocks enter a package.
+export function checkSharedReader(core, sha, dir = root) {
+  const entries = git(core, 'ls-tree', '-r', sha, '--', ...sharedReaderFiles).split('\n');
+  assert.deepEqual(entries.map(entry => entry.match(/^100644 blob [0-9a-f]{40}\t(.+)$/)?.[1]).sort(),
+    [...sharedReaderFiles].sort(), '固定的公开提交缺少伴读文件或含非常规文件');
+  return Object.fromEntries(sharedReaderFiles.map(file => {
+    const source = execFileSync('git', ['show', sha + ':' + file], { cwd: core, windowsHide: true });
+    assert(source.equals(Buffer.from(cleanText(file, dir))), '伴读源码与固定的公开提交不一致：' + file);
+    return [file, source];
+  }));
+}
+
+// Stage the public reader, daily files, pinned local catalog blocks and the Harness adapter.
 export function stage(core, sha, work) {
   assert(/^[0-9a-f]{40}$/.test(sha) && stableVersion(plugin.version));
+  const shared = checkSharedReader(core, sha);
   const input = join(work, 'public'), folder = join(work, 'BioScope-Harness');
   mkdirSync(input);
   const members = ['package.json', 'config/reader-release.json', 'dist', ':(exclude)dist/hist'];
@@ -82,6 +96,10 @@ export function stage(core, sha, work) {
   }
   for (const file of support) write(folder, file, cleanText(file));
   for (const file of runtime) write(folder, 'harness/' + file, cleanText('harness/' + file));
+  for (const [file, bytes] of Object.entries(shared)) {
+    write(input, file, bytes);
+    write(folder, file, bytes);
+  }
   write(folder, launcher, cleanText('harness/' + launcher));
   write(folder, 'README.md', cleanText('harness/README.md'));
   write(folder, 'config/publication.json', json({ siteUrl: 'https://jimmy-ui456.github.io/bioscope-daily/' }));

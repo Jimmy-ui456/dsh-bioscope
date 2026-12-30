@@ -28,8 +28,14 @@ window.__ModuleLoader__.load({
       .bioscope-panel .bs-secondary:hover:enabled{color:white}
       .bioscope-panel .bs-install{background:#94511e}
       .bioscope-panel .bs-install:hover:enabled{background:#773a12}
-      .bioscope-panel .bs-reader{flex:1;min-height:0;position:relative}
-      .bioscope-panel iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:white}
+      .bioscope-panel .bs-desk{display:flex;position:relative;min-height:0;flex:1}
+      .bioscope-panel .bs-reader{flex:1;min-width:0;min-height:0;position:relative}
+      .bioscope-panel iframe{border:0;display:block;background:white}
+      .bioscope-panel .bs-reader iframe{position:absolute;inset:0;width:100%;height:100%}
+      .bioscope-panel .bs-side{width:clamp(350px,32%,480px);height:100%;flex:none}
+      .bioscope-panel .bs-side[data-closed]{width:48px}
+      @container (max-width:800px){.bioscope-panel .bs-side:not([data-closed]){position:absolute;inset:0 0 0 auto;width:min(100%,410px)}}
+      .bioscope-panel .bs-side[data-reading]{width:100%}
       .bioscope-panel .bs-placeholder{padding:20vh 24px;text-align:center;font-size:14px}
       @container (max-width:760px){.bioscope-panel .bs-bar{padding:7px 12px;gap:6px 10px}.bioscope-panel .bs-meta{order:2;flex-basis:100%}.bioscope-panel .bs-status{order:3;margin:0}.bioscope-panel .bs-external{margin-left:auto}}
     `;
@@ -234,13 +240,16 @@ window.__ModuleLoader__.load({
           active && available && h('button', { type: 'button', className: 'bs-sync bs-install', disabled: !!busy,
             onClick: () => void start('install', available), title: '验证新版阅读器，成功启动后切换。请先保存正在编辑的内容。' },
           '升级至 v' + available.version)),
-        h('div', { className: 'bs-reader' },
+        h('div', { className: 'bs-desk' },
+          h('div', { className: 'bs-reader' },
           !active && h('div', { className: 'bs-placeholder' }, error ? '请检查阅读器目录后重新打开。' : '正在打开本机文献库…'),
           [active, loading].filter(Boolean).map(item => h('iframe', {
-            key: item.revision, title: '生研观察工作台', src: item.src,
+            key: item.revision, title: '生研观察工作台', src: item.src, 'data-bs-library': item === active ? '' : undefined,
             ref: item === active ? visible : candidate, style: { visibility: item === active ? 'visible' : 'hidden' },
             allow: 'clipboard-write', referrerPolicy: 'no-referrer',
-          }))));
+          }))),
+          active && h('iframe', { className: 'bs-side', title: 'AI 伴读', src: '/bioscope/assist/pane.html',
+            allow: 'clipboard-write', referrerPolicy: 'no-referrer' })));
     }
     function apply(ctx) {
       ctx.effect(function* () {

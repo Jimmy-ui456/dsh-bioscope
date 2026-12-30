@@ -1,7 +1,7 @@
 {
   "name": "dsh-bioscope",
-  "version": "0.3.0",
-  "description": "生研观察 BioScope · 文献检索、摘要对读、收藏与每日简报。",
+  "version": "0.4.0",
+  "description": "生研观察 BioScope · 在 Harness 检索文献、阅读开放正文，用已配置的模型翻译选段、询问论文。",
   "type": "module",
   "license": "MIT",
   "main": "./index.js",

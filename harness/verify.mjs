@@ -12,6 +12,16 @@ const { readSnapshot } = await load('harness/snapshot.js');
 const { registerTools } = await load('harness/tools.js');
 const { createUpdateStore } = await load('harness/update-store.js');
 const { createResource } = await load(pkg.main);
+const { harnessModel } = await load('harness/model.js');
+const { assistantHandler } = await load('agent-reader/service.mjs');
+const { requestFor } = await load('agent-reader/context.mjs');
+assert.equal(typeof harnessModel, 'function');
+assert.equal(typeof assistantHandler, 'function');
+assert.equal(typeof requestFor, 'function');
+const pane = readFileSync(join(root, 'agent-reader/pane.html'), 'utf8');
+for (const file of ['pane.css', 'pane.js']) {
+  assert(pane.includes('./' + file) && readFileSync(join(root, 'agent-reader', file), 'utf8').trim());
+}
 const snapshot = await readSnapshot();
 const { meta } = snapshot;
 assert.equal(meta.pluginVersion, pkg.version);
