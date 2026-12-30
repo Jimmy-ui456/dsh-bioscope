@@ -1,0 +1,32 @@
+{
+  "name": "dsh-bioscope",
+  "version": "0.3.0",
+  "description": "生研观察 BioScope · 文献检索、摘要对读、收藏与每日简报。",
+  "type": "module",
+  "license": "MIT",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jimmy-ui456/dsh-bioscope.git"
+  },
+  "homepage": "https://github.com/Jimmy-ui456/dsh-bioscope"
+}

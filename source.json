@@ -1,0 +1,14 @@
+{
+  "plugin": "0.3.0",
+  "readerVersion": "0.2.202",
+  "readerSHA256": "99134d9bb80e40d7dd96f51ac82cb88e50175e91c7168e34f64991af0e0f4276",
+  "source": "c1ac114d2d4326cb3ae11f8acc3fe5d5b11a1cef",
+  "data": {
+    "library.json": "269ede5ef34d449019b379c39429d7e637fc62c880bf43ea0befdca879666173",
+    "public-reports.json": "d6a6e7303137f79cfef04a122b225a43d54bb8a76bc1a73046400c4bd44b53ed",
+    "translations.json": "00f64dc8b05c2d3eececa235d5af786826e188c5051c98ecc10d0be5c451fad7",
+    "earlier-papers.json": "6d36f4e5d77d2435e46d65f49ed2ea43b61b3acc63721ea338214b39ba652b22",
+    "discovery.json": "2630312bb1abfb7f09561caf8deef4b2699ce09cd7ca319028ae677ab5dcc128"
+  },
+  "volumes": 78
+}
